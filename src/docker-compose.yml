@@ -1,0 +1,33 @@
+version: "3.9"
+
+services:
+  db:
+    image: mysql:8.0
+    container_name: rust_mysql_db
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: crud_db
+      MYSQL_USER: crud_user
+      MYSQL_PASSWORD: crud_pass
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+
+  app:
+    build: .
+    container_name: rust_crud_app
+    restart: always
+    depends_on:
+      - db
+    environment:
+      DATABASE_URL: mysql://crud_user:crud_pass@db:3306/crud_db
+    ports:
+      - "3000:3000"
+    volumes:
+      - .:/usr/src/app
+    command: ["./crud_rust"]
+
+volumes:
+  mysql_data:
